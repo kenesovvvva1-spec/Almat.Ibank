@@ -1,32 +1,16 @@
-import React, { useState, useEffect } from 'react'
-import { BackHandler } from 'react-native'
-
-import LoginScreen from './assets/screens/LoginScreen'
-import RegisterScreen from './assets/screens/RegisterScreen'
-
-type Screen = 'login' | 'register'
+import React from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AppNavigator from './navigation/AppNavigator';
 
 export default function App() {
-	const [screen, setScreen] = useState<Screen>('login')
-
-	useEffect(() => {
-		const subscription = BackHandler.addEventListener(
-			'hardwareBackPress',
-			() => {
-				if (screen === 'register') {
-					setScreen('login')
-					return true
-				}
-				return false
-			},
-		)
-
-		return () => subscription.remove()
-	}, [screen])
-
-	if (screen === 'register') {
-		return <RegisterScreen goToLogin={() => setScreen('login')} />
-	}
-
-	return <LoginScreen goToRegister={() => setScreen('register')} />
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="light" />
+        <AppNavigator />
+      </NavigationContainer>
+    </SafeAreaProvider>
+  );
 }
