@@ -1,21 +1,32 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/types';
 import AuthLayout from '../common/AuthLayout';
 import Input from '../common/Input';
 import Button from '../common/Button';
 import Checkbox from '../common/Checkbox';
+import { useNav } from '../../navigation/useNav';
+import { useStore } from '../../state/Store';
 import { colors } from '../../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'SignUp'>;
-
-export default function SignUp({ navigation }: Props) {
+export default function SignUp() {
+  const navigation = useNav();
+  const { setUser, setLoggedIn } = useStore();
   const [name, setName] = useState('');
-  const [login, setLogin] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [agree, setAgree] = useState(false);
-  const valid = name && login && password && agree;
+  const [error, setError] = useState('');
+  const valid = name.trim() && phone.trim() && password && agree;
+
+  const submit = () => {
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters');
+      return;
+    }
+    setUser({ name: name.trim(), login: phone.trim(), phone: phone.trim(), password });
+    setLoggedIn(true);
+    navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+  };
 
   return (
     <AuthLayout
@@ -25,8 +36,9 @@ export default function SignUp({ navigation }: Props) {
       icon="phone-portrait"
     >
       <Input placeholder="Name" value={name} onChangeText={setName} />
-      <Input placeholder="Text input" value={login} onChangeText={setLogin} autoCapitalize="none" />
-      <Input placeholder="Password" secure value={password} onChangeText={setPassword} />
+      <Input placeholder="Phone number / login" value={phone} onChangeText={setPhone} autoCapitalize="none" />
+      <Input placeholder="Password" secure value={password} onChangeText={(t) => { setPassword(t); setError(''); }} error={!!error} />
+      {!!error && <Text style={styles.error}>{error}</Text>}
 
       <Checkbox checked={agree} onChange={setAgree}>
         <Text style={styles.small}>
@@ -35,12 +47,7 @@ export default function SignUp({ navigation }: Props) {
         </Text>
       </Checkbox>
 
-      <Button
-        title="Sign up"
-        disabled={!valid}
-        style={{ marginTop: 28 }}
-        onPress={() => navigation.replace('Main')}
-      />
+      <Button title="Sign up" disabled={!valid} style={{ marginTop: 28 }} onPress={submit} />
 
       <View style={styles.bottom}>
         <Text style={styles.small}>Have an account? </Text>
@@ -53,6 +60,7 @@ export default function SignUp({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  error: { color: colors.pink, fontSize: 12, marginTop: -8, marginBottom: 12 },
   bottom: { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   small: { fontSize: 13, color: colors.text },
   link: { color: colors.primary, fontWeight: '700' },

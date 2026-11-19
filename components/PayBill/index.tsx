@@ -1,39 +1,40 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import ScreenHeader from '../common/ScreenHeader';
-import Card from '../common/Card';
+import Screen from '../common/Screen';
+import MenuCard from '../common/MenuCard';
+import { useNav } from '../../navigation/useNav';
+import { BillKind, IconName } from '../../state/Store';
 import { colors } from '../../theme';
 
-const bills = [
-  { title: 'Electric bill', sub: 'Pay electric bill this month', icon: 'flash', color: colors.orange },
-  { title: 'Water bill', sub: 'Pay water bill this month', icon: 'water', color: colors.blue },
-  { title: 'Mobile bill', sub: 'Pay mobile bill this month', icon: 'cellphone', color: colors.pink },
-  { title: 'Internet bill', sub: 'Pay internet bill this month', icon: 'wifi', color: colors.primary },
-] as const;
+const bills: { kind: BillKind; title: string; icon: IconName; color: string }[] = [
+  { kind: 'electric', title: 'Electric bill', icon: 'flash', color: colors.orange },
+  { kind: 'water', title: 'Water bill', icon: 'water', color: colors.blue },
+  { kind: 'mobile', title: 'Mobile bill', icon: 'cellphone', color: colors.pink },
+  { kind: 'internet', title: 'Internet bill', icon: 'wifi', color: colors.primary },
+];
 
 export default function PayBill() {
+  const navigation = useNav();
   return (
-    <View style={styles.root}>
-      <ScreenHeader title="Pay the bill" />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-        {bills.map((b) => (
-          <Card key={b.title} style={styles.card}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.title}>{b.title}</Text>
-              <Text style={styles.sub}>{b.sub}</Text>
-            </View>
-            <MaterialCommunityIcons name={b.icon} size={52} color={b.color} />
-          </Card>
-        ))}
-      </ScrollView>
-    </View>
+    <Screen
+      title="Pay the bill"
+      right={
+        <Pressable onPress={() => navigation.navigate('PaymentHistory')} hitSlop={10}>
+          <MaterialCommunityIcons name="history" size={24} color={colors.text} />
+        </Pressable>
+      }
+    >
+      {bills.map((b) => (
+        <MenuCard
+          key={b.kind}
+          title={b.title}
+          sub={`Pay ${b.kind} bill this month`}
+          icon={b.icon}
+          color={b.color}
+          onPress={() => navigation.navigate('BillCode', { kind: b.kind })}
+        />
+      ))}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.white },
-  card: { flexDirection: 'row', alignItems: 'center', height: 94 },
-  title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  sub: { fontSize: 11, color: colors.muted, marginTop: 6 },
-});

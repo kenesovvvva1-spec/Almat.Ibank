@@ -1,8 +1,14 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import { colors } from '../../theme';
+import { photos, PhotoKey } from '../../lib/assets';
 
-export default function Avatar({ name, size = 48 }: { name: string; size?: number }) {
+type Props = { name: string; size?: number; photo?: PhotoKey };
+
+export default function Avatar({ name, size = 48, photo }: Props) {
+  if (photo) {
+    return <Image source={photos[photo]} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  }
   return (
     <View
       style={{

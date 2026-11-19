@@ -21,7 +21,10 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
         return (
           <Pressable
             key={route.key}
-            onPress={() => navigation.navigate(route.name)}
+            onPress={() => {
+              const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+            }}
             style={[styles.item, focused && styles.itemActive]}
           >
             <Ionicons name={icons[route.name]} size={22} color={focused ? colors.white : colors.muted} />

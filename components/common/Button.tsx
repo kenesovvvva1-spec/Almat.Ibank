@@ -1,20 +1,27 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet, ViewStyle } from 'react-native';
+import { Pressable, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { colors, radius } from '../../theme';
 
 type Props = {
   title: string;
   onPress?: () => void;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
+  small?: boolean;
 };
 
-export default function Button({ title, onPress, disabled, style }: Props) {
+export default function Button({ title, onPress, disabled, style, small }: Props) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={[styles.btn, disabled ? styles.disabled : styles.active, style]}
+      style={({ pressed }) => [
+        styles.btn,
+        small && { height: 40, paddingHorizontal: 18 },
+        disabled ? styles.disabled : styles.active,
+        pressed && !disabled && { opacity: 0.85 },
+        style,
+      ]}
     >
       <Text style={styles.text}>{title}</Text>
     </Pressable>

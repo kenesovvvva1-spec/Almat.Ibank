@@ -2,10 +2,12 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from './ScreenHeader';
+import FocusStatusBar from './FocusStatusBar';
 import { colors, radius } from '../../theme';
 
 type Props = {
   headerTitle: string;
+  showBack?: boolean;
   title: string;
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -13,13 +15,14 @@ type Props = {
 };
 
 /** Общий каркас для Sign in / Sign up: фиолетовая шапка + белый лист + иллюстрация */
-export default function AuthLayout({ headerTitle, title, subtitle, icon, children }: Props) {
+export default function AuthLayout({ headerTitle, showBack = true, title, subtitle, icon, children }: Props) {
   return (
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScreenHeader title={headerTitle} dark />
+      <FocusStatusBar light />
+      <ScreenHeader title={headerTitle} dark showBack={showBack} />
       <ScrollView
         style={styles.sheet}
         contentContainerStyle={styles.content}
