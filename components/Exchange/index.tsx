@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Screen from '../common/Screen';
@@ -14,6 +14,7 @@ const CUR: Record<string, { name: string; perUsd: number }> = {
   VND: { name: 'Viet Nam Dong', perUsd: 25000 },
   HKD: { name: 'Hong Kong Dollar', perUsd: 7.8 },
   USD: { name: 'Dollar', perUsd: 1 },
+  KZT: { name: 'Kazakhstan Tenge', perUsd: 500 }, // запасное значение, пока не пришёл ответ API
   NTD: { name: 'Taiwan Dollar', perUsd: 31 },
   JMD: { name: 'Jamaica Dollar', perUsd: 155 },
   KRW: { name: 'Korean Won', perUsd: 1122 },
@@ -24,13 +25,29 @@ const fmt = (n: number) => (Number.isFinite(n) ? String(Math.round(n * 100) / 10
 
 export default function Exchange() {
   const navigation = useNav();
+  // начальные курсы — запасные; после ответа API заменяются живыми
+  const [cur, setCur] = useState(CUR);
+  useEffect(() => {
+    fetch('https://open.er-api.com/v6/latest/USD')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.rates) return;
+        setCur((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([k, v]) => [k, d.rates[k] ? { ...v, perUsd: d.rates[k] } : v]),
+          ),
+        );
+      })
+      .catch(() => undefined); // нет интернета — остаются запасные курсы
+  }, []);
+
   const [from, setFrom] = useState('USD');
   const [to, setTo] = useState('KRW');
   const [a, setA] = useState('');
   const [b, setB] = useState('');
   const [picker, setPicker] = useState<'from' | 'to' | null>(null);
 
-  const rate = CUR[to].perUsd / CUR[from].perUsd;
+  const rate = cur[to].perUsd / cur[from].perUsd;
   const convertAB = (v: string, r = rate) => { setA(v); setB(v ? fmt(parseFloat(v) * r) : ''); };
   const convertBA = (v: string) => { setB(v); setA(v ? fmt(parseFloat(v) / rate) : ''); };
 
@@ -38,14 +55,14 @@ export default function Exchange() {
     const f = picker === 'from' ? code : from;
     const t = picker === 'to' ? code : to;
     if (picker === 'from') setFrom(code); else setTo(code);
-    const r = CUR[t].perUsd / CUR[f].perUsd;
+    const r = cur[t].perUsd / cur[f].perUsd;
     if (a) setB(fmt(parseFloat(a) * r));
     setPicker(null);
   };
 
   const swap = () => {
     setFrom(to); setTo(from);
-    const r = CUR[from].perUsd / CUR[to].perUsd;
+    const r = cur[from].perUsd / cur[to].perUsd;
     if (a) setB(fmt(parseFloat(a) * r));
   };
 
